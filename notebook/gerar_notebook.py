@@ -313,6 +313,22 @@ for nome, r in (("maior pico", r_pico), ("HPS", r_hps), ("modo corda", r_corda))
 """)
 
 md(r"""
+**Por que o pico certo muda com o HPS?** O maior pico simples olha só $|X[k]|$ e escolhe o 2º harmônico (164,8 Hz), que é o mais forte. O HPS avalia cada candidato $k$ pelo produto $|X[k]|\,|X[2k]|\,|X[3k]|$. Para o candidato 82 Hz, os três fatores caem em picos reais (f₀, 2f₀, 3f₀). Para o candidato 165 Hz, $|X[2k]|$ e $|X[3k]|$ caem em 330 e 495 Hz, onde só há ruído, e o produto despenca. A tabela mostra isso.
+""")
+
+code(r"""
+freqs_, mag_ = espectro(x)
+df_ = freqs_[1] - freqs_[0]
+linhas = []
+for cand in (82.41, 164.82):   # f0 verdadeira e o 2º harmônico (candidato a "oitava errada")
+    k_ = int(round(cand/df_))
+    fat = [mag_[maior_bin_perto(mag_, r*k_, raio=int(np.ceil(r/2)))] for r in (1, 2, 3)]
+    linhas.append({"candidato (Hz)": cand, "|X[k]|": round(fat[0], 1), "|X[2k]|": round(fat[1], 1),
+                   "|X[3k]|": round(fat[2], 1), "produto": f"{np.prod(fat):.3g}"})
+pd.DataFrame(linhas)
+""")
+
+md(r"""
 ### 4.2 Compromisso tempo × frequência
 
 Um $N$ maior melhora $\Delta f$, mas exige um trecho mais longo da nota, que vai decaindo. A tabela mostra o erro para A2 = 110,7 Hz (fora da grade de bins) com vários $N$.
@@ -345,7 +361,7 @@ Envie os arquivos na célula abaixo (no Colab) ou arraste-os para a pasta `grava
 """)
 
 code(r"""
-PASTA = "gravacoes"
+PASTA = "../gravacoes"
 os.makedirs(PASTA, exist_ok=True)
 try:
     from google.colab import files       # só existe no Colab
@@ -445,7 +461,7 @@ md(r"""
 1. **Resolução × tempo:** $\Delta f = f_s/N$. Com $N=4096$, $\Delta f \approx 0{,}98$ Hz, cerca de 20 cents na corda E2 sem interpolação. Aumentar $N$ melhora a resolução, mas exige um trecho mais longo de uma nota que decai (seção 4.2). A interpolação parabólica reduz o erro, mas supõe um pico isolado e com bom SNR.
 2. **Fundamental fraca e harmônicos:** o microfone do celular capta mal os graves, então o maior pico pode ser o 2º harmônico, que daria um erro de uma oitava (+1200 cents). O HPS corrige isso na maioria dos casos (seção 4.1), mas pode falhar quando a fundamental está muito atenuada. O modo corda evita o erro de oitava, mas exige saber qual corda está sendo tocada e só funciona se a corda estiver a menos de ±6 semitons do alvo.
 3. **Inarmonicidade e afinação:** em corda real os harmônicos ficam um pouco acima de $h\,f_0$, o que tira o HPS do ponto ideal. Além disso, a altura da nota varia logo após o ataque, por isso o código pula 0,15 s depois do pico.
-4. **Referência:** a "verdade" no sinal real é a leitura de um app afinador, que também tem erro próprio.
+4. **Referência:** a "verdade" no sinal real é a leitura de um app afinador, que também tem erro próprio (resolução de exibição de alguns cents, estimador e microfone próprios, leitura que oscila com o decaimento da nota). Por isso, diferenças de poucos cents entre o nosso resultado e o app não indicam, sozinhas, qual dos dois está certo. Só o sinal sintético, com f₀ conhecida, mede o erro absoluto do método.
 """)
 
 nb["cells"] = cells
