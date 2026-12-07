@@ -67,7 +67,7 @@ gravacoes/      Onde entram as gravações reais: <CORDA>_<antes|depois>.<ext>
 
 Feitos em 07/12: gravações reais no notebook, download automático das gravações (`URL_BASE` aponta para `gravacoes/` deste repositório), seção 6 com números reais, relatório (`relatorio/main.tex`, PDF em `entregaveis/P3_Grupo1_Projeto.pdf`).
 
-1. Anexo do cálculo à mão no relatório: no Overleaf, enviar `entregaveis/P3_Grupo1_CalculoAMao.pdf` com esse nome e recompilar (sem ele aparece uma caixa no lugar).
+1. ~~Anexo do cálculo à mão no relatório~~ (feito: `entregaveis/P3_Grupo1_CalculoAMao.pdf` agora é o cálculo manuscrito digitalizado, e o `P3_Grupo1_Projeto.pdf` tem 6 páginas com ele como anexo).
 2. Slides (Google Slides, link acima): atualizar com os números reais.
 3. Entrega no SIGAA: ZIP com `P3_Grupo1_Projeto.pdf` e `P3_Grupo1_Codigo.ipynb` (+ pasta `gravacoes/`).
 
