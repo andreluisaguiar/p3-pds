@@ -73,7 +73,7 @@ const header = [
   new Paragraph({ alignment: AlignmentType.CENTER, spacing: { after: 40 },
     children: [t("UFMA · Engenharia da Computação · Processamento Digital de Sinais (EECP0018) · Turma 1 · 2026.2 · Prof. Renan Sousa Freire", { size: 16, color: "555555" })] }),
   new Paragraph({ spacing: { before: 60, after: 40 }, children: [t("P3 · Briefing do projeto", { bold: true, size: 30 })] }),
-  p([t("Equipe: ", { bold: true }), t("[NOME DA EQUIPE]"), t("   ·   Projeto: ", { bold: true }), t("Afinador de instrumento (violão) com FFT")]),
+  p([t("Equipe: ", { bold: true }), t("Grupo 1"), t("   ·   Projeto: ", { bold: true }), t("Afinador de instrumento (violão) com FFT")]),
   p([t("Integrantes (nome completo e matrícula):", { bold: true })], { spacing: { before: 40, after: 20 } }),
   ...membros.map(m => p([t(`${m} — matrícula: ____________`)], { spacing: { before: 0, after: 10 }, indent: { left: 280 } })),
   new Paragraph({ spacing: { after: 100 }, border: { bottom: { style: BorderStyle.SINGLE, size: 6, color: "1F4E79", space: 2 } }, children: [] }),
@@ -87,4 +87,4 @@ const doc = new Document({
   }],
 });
 
-Packer.toBuffer(doc).then(b => fs.writeFileSync(process.argv[2] || "P3_NomeDaEquipe_Briefing.docx", b));
+Packer.toBuffer(doc).then(b => fs.writeFileSync(process.argv[2] || "P3_Grupo1_Briefing.docx", b));

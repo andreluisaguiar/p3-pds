@@ -10,15 +10,15 @@ md(r"""
 
 **UFMA · Processamento Digital de Sinais (EECP0018) · Turma 1 · 2026.2 · Prof. Renan Sousa Freire**
 
-**Equipe:** [NOME DA EQUIPE] · **Projeto:** Afinador de instrumento
+**Equipe:** Grupo 1 · **Projeto:** Afinador de instrumento
 
 | Integrante | Matrícula |
 |---|---|
-| André Luís Aguiar do Nascimento | ________ |
-| João Pedro Miranda Sousa | ________ |
-| Manoel Lucas Pacheco Junior | ________ |
-| Paulo Eduardo Lima Rabelo | ________ |
-| Antônio Marcos Patrício Castro | ________ |
+| André Luís Aguiar do Nascimento | 20250071151 |
+| João Pedro Miranda Sousa | 20260001188 |
+| Manoel Lucas Pacheco Junior | 20250071269 |
+| Paulo Eduardo Lima Rabelo | 20260001203 |
+| Antônio Marcos Patrício Castro | 20260035112 |
 
 **Objetivo:** estimar a frequência fundamental $f_0$ de uma corda de violão tocada solta e o desvio, em cents, em relação à nota-alvo da afinação padrão.
 
@@ -466,6 +466,6 @@ md(r"""
 
 nb["cells"] = cells
 nb["metadata"]["kernelspec"] = {"name": "python3", "display_name": "Python 3", "language": "python"}
-nb["metadata"]["colab"] = {"name": "P3_NomeDaEquipe_Afinador.ipynb"}
-nbf.write(nb, "P3_NomeDaEquipe_Afinador.ipynb")
+nb["metadata"]["colab"] = {"name": "P3_Grupo1_Afinador.ipynb"}
+nbf.write(nb, "P3_Grupo1_Afinador.ipynb")
 print("ok")

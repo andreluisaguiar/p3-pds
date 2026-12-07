@@ -5,7 +5,7 @@ Idioma de tudo (código, comentários, documentos): **português do Brasil**.
 
 ## Equipe
 
-Nome da equipe: **[A DEFINIR]**. Matrículas ainda não preenchidas em nenhum arquivo.
+Nome da equipe: **Grupo 1**. Matrículas preenchidas no notebook e no cálculo à mão (briefing já entregue, não alterado).
 
 | Integrante | Responsabilidade |
 |---|---|
@@ -15,13 +15,13 @@ Nome da equipe: **[A DEFINIR]**. Matrículas ainda não preenchidas em nenhum ar
 | Paulo Eduardo Lima Rabelo | Teoria e cálculo à mão |
 | Antônio Marcos Patrício Castro | Relatório, Apêndices A e B, slides |
 
-Detalhes e exemplos de cada função: `entregaveis/P3_NomeDaEquipe_Tarefas.pdf`.
+Detalhes e exemplos de cada função: `entregaveis/P3_Grupo1_Tarefas.pdf`.
 
 ## O que a especificação exige (resumo de `enunciado/PDS_P3-especificacao.pdf`)
 
 - Pelo menos uma técnica (aqui: **FFT**); **sinal real** gravado pela equipe e **sinal sintético de controle**; **cálculo à mão** de um caso pequeno; comparação **antes/depois com métrica**; **≥ 2 limitações** justificadas.
 - Entrega: **notebook Colab** executável do início ao fim, com os sinais incluídos ou por link, código comentado e semente fixa; **relatório PDF** de até 2 páginas (objetivo, teoria, cálculo à mão (pode ir em anexo), resultados com figura e métrica, conclusões e limitações, referências reais); **Apêndice A** (uso de IA: ferramenta, o que foi pedido, o que a equipe alterou ou validou); **Apêndice B** (divisão do trabalho e quem apresenta).
-- Identificação (equipe, projeto, nomes completos e matrículas) no texto da entrega, na 1ª página do relatório e na 1ª célula do notebook. Nome dos arquivos: `P3_NomeDaEquipe_Projeto`.
+- Identificação (equipe, projeto, nomes completos e matrículas) no texto da entrega, na 1ª página do relatório e na 1ª célula do notebook. Nome dos arquivos: `P3_Grupo1_Projeto`.
 - Apresentação: problema e sinais → teoria → cálculo à mão → implementação → resultados com métrica → limitações. No mínimo 2 falam; arguição individual vale 2,0 de 4,0.
 - Nota: entrega 6,0 (teoria 1,5; cálculo à mão 1,5; código 1,5; resultados 1,0; relatório 0,5) + apresentação 4,0.
 - Prazo da entrega na especificação: sáb 05/12, 23h59 (confirmar no SIGAA).
@@ -32,7 +32,7 @@ Detalhes e exemplos de cada função: `entregaveis/P3_NomeDaEquipe_Tarefas.pdf`.
 ```
 enunciado/      PDFs originais do professor (especificação + modelo do briefing). Não editar.
 entregaveis/    Arquivos prontos: briefing (.docx/.pdf), cálculo à mão, tarefas por integrante
-notebook/       P3_NomeDaEquipe_Afinador.ipynb (ENTREGÁVEL) + gerar_notebook.py (gera o .ipynb)
+notebook/       P3_Grupo1_Afinador.ipynb (ENTREGÁVEL) + gerar_notebook.py (gera o .ipynb)
 latex/          Fontes .tex do cálculo à mão e do PDF de tarefas
 ferramentas/    gerar_briefing.js (docx-js) e simular_gravacoes.py (só para teste)
 gravacoes/      Onde entram as gravações reais: <CORDA>_<antes|depois>.<ext>
@@ -61,13 +61,13 @@ gravacoes/      Onde entram as gravações reais: <CORDA>_<antes|depois>.<ext>
 
 ## Pendências
 
-1. Nome da equipe e **matrículas** em todos os arquivos (notebook célula 1, briefing, cálculo à mão, tarefas, relatório).
+1. Conferir nome da equipe e **matrículas** nos arquivos restantes (notebook célula 1, briefing, cálculo à mão, tarefas, relatório).
 2. **Gravações reais** (Manoel): 12 arquivos em `gravacoes/`, mais as leituras do app afinador (GuitarTuna ou similar) em `REFERENCIA_CENTS` no notebook.
 3. Pôr as gravações num link público (Google Drive) e fazer o notebook **baixá-las sozinho**, para rodar do início ao fim sem upload manual (exigência de reprodutibilidade). Hoje a seção 5 usa `files.upload()`.
 4. Reescrever a seção 6 (limitações) do notebook com os números reais.
 5. **Relatório** de até 2 páginas, **Apêndice A** (uso de IA: Claude ajudou a gerar notebook, briefing e cálculo à mão; dizer o que a equipe validou ou alterou) e **Apêndice B**.
 6. **Slides** seguindo o roteiro da especificação; definir quem apresenta (no mínimo 2).
-7. Renomear os arquivos com o nome real da equipe (`P3_NomeDaEquipe_*`).
+7. Renomear os arquivos com o nome real da equipe (`P3_Grupo1_*`).
 8. Opcional: célula de gravação ao vivo pelo microfone do navegador no Colab (só demonstração; não substitui as gravações).
 
 ## Como rodar e testar localmente
@@ -77,12 +77,12 @@ pip install -r requirements.txt          # precisa de ffmpeg no PATH
 cd notebook && python gerar_notebook.py  # regera o .ipynb
 # teste com gravações simuladas (NÃO entregar como sinal real):
 python ../ferramentas/simular_gravacoes.py gravacoes
-jupyter nbconvert --to notebook --execute P3_NomeDaEquipe_Afinador.ipynb --output /tmp/exec.ipynb
+jupyter nbconvert --to notebook --execute P3_Grupo1_Afinador.ipynb --output /tmp/exec.ipynb
 ```
 
 - Para usar o modo corda nos testes, a pasta `gravacoes/` precisa estar ao lado do notebook (o código usa `PASTA = "gravacoes"`). Ajuste `PASTA` se for usar a pasta da raiz.
 - PDFs LaTeX: `cd latex && pdflatex <arquivo>.tex`. O babel em português pode não estar instalado; o `.tex` do cálculo cai no padrão se não houver.
-- Briefing .docx: `cd ferramentas && node gerar_briefing.js ../entregaveis/P3_NomeDaEquipe_Briefing.docx` (requer `npm install docx`).
+- Briefing .docx: `cd ferramentas && node gerar_briefing.js ../entregaveis/P3_Grupo1_Briefing.docx` (requer `npm install docx`).
 
 ## Convenções
 
