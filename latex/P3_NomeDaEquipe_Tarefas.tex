@@ -1,0 +1,78 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=2cm]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\usepackage[hidelinks]{hyperref}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{4pt}
+\definecolor{azul}{HTML}{1F4E79}
+\newcommand{\membro}[2]{\par\bigskip{\large\bfseries\color{azul}#1}\par{\itshape #2}\par\smallskip}
+\newcommand{\rot}[1]{\textbf{#1}\ }
+
+\begin{document}
+
+{\small UFMA · Engenharia da Computação · Processamento Digital de Sinais (EECP0018) · Turma 1 · 2026.2 · Prof.\ Renan Sousa Freire}
+
+\medskip
+{\Large\bfseries P3 · Afinador de instrumento: o que cada integrante faz}
+
+\smallskip
+\textbf{Equipe:} [NOME DA EQUIPE]
+
+\hrule
+
+\membro{André Luís Aguiar do Nascimento}{FFT, detecção do pico, interpolação e modo corda (seção 2 do notebook)}
+\rot{Exemplo:} para uma A2 de 110 Hz, a função \texttt{estimar\_f0()} janela as $N=4096$ amostras com Hann e calcula a FFT. O maior pico cai no bin $k=113$ (110,35 Hz). A interpolação parabólica corrige o deslocamento em $p=-0{,}37$ bin, e a estimativa final fica em $\hat f_0 = 109{,}99$ Hz.
+
+\rot{Deve saber explicar:}
+\begin{itemize}[nosep]
+  \item por que usar a janela de Hann (reduz o vazamento espectral);
+  \item o que é o bin $k$ e a relação $f_k = k\,\Delta f$;
+  \item por que o modo corda procura só entre $f_{\text{alvo}}/\sqrt2$ e $f_{\text{alvo}}\sqrt2$ (evita erro de oitava).
+\end{itemize}
+
+\membro{João Pedro Miranda Sousa}{Sinal sintético e métricas (seção 4 do notebook)}
+\rot{Exemplo:} gera \texttt{nota\_sintetica(112.0)}, que soma 112, 224 e 336 Hz com amplitudes 1; 0,5 e 0,3. A soma decai com $\tau = 0{,}8$ s e recebe ruído gaussiano de SNR = 20 dB, com semente 42. Depois compara o resultado com o valor verdadeiro: o código estima 111,99 Hz, um erro de $-0{,}17$ cents. O desvio em relação à A2 sai $+31{,}03$ cents, contra $+31{,}19$ cents do valor real.
+
+\rot{Deve saber explicar:}
+\begin{itemize}[nosep]
+  \item por que o sinal tem harmônicos (a corda real vibra em $f_0$, $2f_0$, $3f_0$);
+  \item como a variância do ruído vem da SNR: $\sigma^2 = P_s/10^{\text{SNR}/10} = P_s/100$;
+  \item por que a semente é fixa (reprodutibilidade, exigida na especificação);
+  \item o que é a métrica em cents: $1200\log_2(\hat f_0/f_0)$.
+\end{itemize}
+
+\membro{Manoel Lucas Pacheco Junior}{Gravações e leituras do afinador de referência (seção 5 do notebook)}
+\rot{Exemplo:} afrouxa a 5ª corda e grava \texttt{A2\_antes.m4a}, cerca de 3 s com o celular a 30 cm. Anota o que o GuitarTuna mostra, por exemplo $-25$ cents. Depois afina a corda pelo app, grava \texttt{A2\_depois.m4a} e anota a nova leitura, por exemplo $+1$ cent. Repete isso para as 6 cordas, gerando 12 arquivos, e preenche \texttt{REFERENCIA\_CENTS = \{"A2\_antes": -25, "A2\_depois": 1, ...\}}.
+
+\rot{Deve saber explicar:}
+\begin{itemize}[nosep]
+  \item por que gravar a 48 kHz e reduzir para 4000 Hz (fator 12, com filtro antialiasing; Nyquist = 2000 Hz);
+  \item por que o código pula 0,15 s depois da batida na corda (a altura da nota oscila no ataque);
+  \item por que o celular capta mal a corda E2 (microfone pequeno atenua os graves).
+\end{itemize}
+
+\membro{Paulo Eduardo Lima Rabelo}{Teoria e cálculo à mão}
+\rot{Exemplo:} resolve no papel $\Delta f = 4000/4096 = 0{,}9766$ Hz. Para 110 Hz, encontra $k = 112{,}64$, que leva ao bin 113 e a um erro de $+5{,}52$ cents. Faz também a DFT de $\{1, 0, -1, 0\}$ termo a termo, que dá $\{0, 2, 0, 2\}$. Depois confere cada número na seção 3 do notebook.
+
+\rot{Deve saber explicar:}
+\begin{itemize}[nosep]
+  \item a fórmula da DFT, $X[k]=\sum_{n=0}^{N-1}x[n]\,e^{-j2\pi kn/N}$;
+  \item o que é a frequência de Nyquist ($f_s/2 = 2000$ Hz);
+  \item por que $X[3]$ espelha $X[1]$ ($X[N-k] = X^*[k]$ para sinal real).
+\end{itemize}
+
+\membro{Antônio Marcos Patrício Castro}{Relatório, Apêndices A e B e slides}
+\rot{Exemplo:} monta o relatório de no máximo 2 páginas com objetivo, teoria, resultados, conclusões e referências. Inclui a figura do espectro da seção 4 e o gráfico de antes e depois da seção 5. Na tabela, coloca por exemplo ``E2: antes $-32$ c $\to$ depois $+3$ c''. Escreve o Apêndice A, sobre o uso de IA, e o Apêndice B, com a divisão do trabalho. Faz os slides seguindo o roteiro da especificação: problema e sinais, teoria, cálculo à mão, implementação, resultados e limitações.
+
+\rot{Deve saber explicar:} a técnica de ponta a ponta e as limitações do método. Na arguição, quem não apresenta recebe 2 ou 3 perguntas.
+
+\vfill
+\hrule\smallskip
+{\small Os valores das gravações nos exemplos (leituras do app, desvios antes e depois) são ilustrativos e serão substituídos pelos resultados reais. Os números do sinal sintético e do cálculo à mão são os produzidos pelo notebook.}
+
+\end{document}

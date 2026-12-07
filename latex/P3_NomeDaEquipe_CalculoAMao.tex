@@ -1,0 +1,161 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\IfFileExists{brazil.ldf}{\usepackage[brazil]{babel}}{\IfFileExists{portuges.ldf}{\usepackage[portuges]{babel}}{}}
+\usepackage{lmodern}
+\usepackage[margin=2cm]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{enumitem}
+\usepackage[hidelinks]{hyperref}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\newcommand{\passo}[1]{\par\medskip\textbf{#1}\par}
+
+\begin{document}
+
+{\small UFMA · Engenharia da Computação · Processamento Digital de Sinais (EECP0018) · Turma 1 · 2026.2 · Prof.\ Renan Sousa Freire}
+
+\medskip
+{\Large\bfseries P3 · Cálculo à mão: afinador de instrumento (violão) com FFT}
+
+\medskip
+\textbf{Equipe:} [NOME DA EQUIPE] \quad \textbf{Projeto:} Afinador de instrumento
+
+\textbf{Integrantes:} André Luís Aguiar do Nascimento (\rule{1.6cm}{0.4pt}) · João Pedro Miranda Sousa (\rule{1.6cm}{0.4pt}) · Manoel Lucas Pacheco Junior (\rule{1.6cm}{0.4pt}) · Paulo Eduardo Lima Rabelo (\rule{1.6cm}{0.4pt}) · Antônio Marcos Patrício Castro (\rule{1.6cm}{0.4pt})
+
+\hrule\medskip
+
+\section*{Dados}
+\begin{itemize}[nosep]
+  \item Taxa de gravação do celular: $f_{s,\text{orig}} = 48\,000$ Hz; taxa de análise após decimação: $f_s = 4000$ Hz.
+  \item Tamanho do trecho analisado: $N = 4096$ amostras, com janela de Hann.
+  \item Nota de teste: A2 (5ª corda), $f_{\text{alvo}} = 110{,}00$ Hz; corda desafinada simulada em $112$ Hz.
+  \item Afinação padrão: E2 82,41 · A2 110,00 · D3 146,83 · G3 196,00 · B3 246,94 · E4 329,63 Hz.
+\end{itemize}
+
+\section*{O que se pede}
+(1) a resolução em frequência, o limite de Nyquist e a duração do trecho; (2) o bin onde cai o pico de 110 Hz e o erro dessa leitura, em Hz e em cents; (3) o desvio de uma corda em 112 Hz; (4) a correção pela interpolação parabólica; (5) um caso mínimo de DFT ($N=4$) feito termo a termo.
+
+\section*{Fórmulas usadas}
+\begin{align*}
+X[k] &= \sum_{n=0}^{N-1} x[n]\,e^{-j2\pi kn/N} && \text{(DFT; a FFT só calcula isso mais rápido)}\\
+\Delta f &= \frac{f_s}{N}, \qquad f_k = k\,\Delta f, \qquad f_{\text{Nyq}} = \frac{f_s}{2} && \text{(resolução, frequência do bin } k\text{, Nyquist)}\\
+c &= 1200\,\log_2\!\left(\frac{f}{f_{\text{ref}}}\right) = 1200\,\frac{\ln(f/f_{\text{ref}})}{\ln 2} && \text{(desvio em cents; 100 cents = 1 semitom)}\\
+p &= \frac{1}{2}\,\frac{\alpha-\gamma}{\alpha-2\beta+\gamma}, \qquad \hat f_0 = (k+p)\,\Delta f && \text{(interpolação parabólica, } \alpha,\beta,\gamma \text{ em dB)}
+\end{align*}
+
+\section*{Passo 1 — Decimação e Nyquist}
+O fator de decimação é $M = f_{s,\text{orig}}/f_s = 48\,000/4000 = 12$ (inteiro). A nova frequência de Nyquist é
+\[
+f_{\text{Nyq}} = \frac{f_s}{2} = \frac{4000}{2} = 2000 \text{ Hz}.
+\]
+A fundamental mais alta do violão é a do E4, 329,63 Hz, e o seu 6º harmônico fica em $6 \times 329{,}63 = 1977{,}78$ Hz, ainda abaixo de 2000 Hz. Logo, a taxa de 4000 Hz preserva a fundamental e cerca de seis harmônicos de todas as cordas. O filtro antialiasing da decimação (\texttt{resample\_poly}) elimina o que está acima de 2000 Hz antes de reduzir a taxa, para que nada se dobre (aliasing) para dentro da faixa útil.
+
+\section*{Passo 2 — Resolução e duração do trecho}
+\[
+\Delta f = \frac{f_s}{N} = \frac{4000}{4096} = 0{,}9765625 \approx 0{,}9766 \text{ Hz},
+\qquad
+T = \frac{N}{f_s} = \frac{4096}{4000} = 1{,}024 \text{ s}.
+\]
+Cada bin da FFT “enxerga” frequências separadas por cerca de 1 Hz, e para isso é preciso cerca de 1 s de nota. Esse é o compromisso tempo × frequência: dobrar $N$ deixa $\Delta f$ pela metade, mas exige o dobro de tempo de uma nota que está decaindo.
+
+\section*{Passo 3 — Em que bin cai o pico de 110 Hz}
+\[
+k = \frac{f}{\Delta f} = \frac{110}{0{,}9765625} = 112{,}64.
+\]
+Como $k$ só assume valores inteiros, o máximo do espectro cai no bin mais próximo, $k = 113$:
+\[
+f_{113} = 113 \times 0{,}9765625 = 110{,}3516 \text{ Hz}.
+\]
+Erro em Hz: $110{,}3516 - 110 = 0{,}3516$ Hz. Erro em cents:
+\[
+c = 1200\,\frac{\ln(110{,}3516/110)}{\ln 2}
+  = 1200\,\frac{\ln(1{,}003196)}{0{,}693147}
+  = 1200\,\frac{0{,}0031909}{0{,}693147}
+  = 1200 \times 0{,}0046035
+  \approx +5{,}52 \text{ cents}.
+\]
+\textbf{Interpretação:} mesmo com a corda perfeitamente afinada, ler só o bin do pico daria $+5{,}5$ cents. Esse erro vem da grade de frequências da DFT, não do violão.
+
+\passo{Pior caso sem interpolação}
+O maior erro possível é meio bin, $\Delta f/2 = 0{,}488$ Hz. Em cents, ele é maior nas notas graves:
+
+\begin{center}
+\begin{tabular}{lccc}
+\toprule
+Corda & $f_{\text{alvo}}$ (Hz) & $1200\log_2\!\big((f+\Delta f/2)/f\big)$ & Leitura \\
+\midrule
+E2 & 82,41 & 10,23 cents & acima da tolerância de 5 cents \\
+A2 & 110,00 & 7,67 cents & acima da tolerância \\
+E4 & 329,63 & 2,56 cents & aceitável \\
+\bottomrule
+\end{tabular}
+\end{center}
+Por isso a interpolação do Passo 5 é necessária para chegar à meta de $|c| < 5$ cents nas cordas graves.
+
+\section*{Passo 4 — Desvio de uma corda em 112 Hz}
+\[
+c = 1200\,\frac{\ln(112/110)}{\ln 2}
+  = 1200\,\frac{\ln(1{,}018182)}{0{,}693147}
+  = 1200\,\frac{0{,}0180185}{0{,}693147}
+  = 1200 \times 0{,}0259952
+  \approx +31{,}19 \text{ cents}.
+\]
+\textbf{Interpretação:} a corda está cerca de um terço de semitom acima do alvo (sinal positivo = aguda), e é preciso afrouxá-la. Uma diferença de 2 Hz é pequena em Hz, mas grande em cents, porque o ouvido percebe razões de frequência e não diferenças.
+
+\section*{Passo 5 — Interpolação parabólica do pico}
+Valores de $|X[k]|$ em dB, tirados do notebook para uma senoide pura de 110 Hz ($f_s = 4000$ Hz, $N = 4096$, janela de Hann):
+\[
+\alpha = |X[112]| = 57{,}848 \text{ dB}, \qquad
+\beta  = |X[113]| = 59{,}474 \text{ dB}, \qquad
+\gamma = |X[114]| = 48{,}139 \text{ dB}.
+\]
+\begin{align*}
+\alpha - \gamma &= 57{,}848 - 48{,}139 = 9{,}709\\
+\alpha - 2\beta + \gamma &= 57{,}848 - 118{,}948 + 48{,}139 = -12{,}961\\
+p &= \tfrac{1}{2}\cdot\frac{9{,}709}{-12{,}961} = -0{,}3745 \quad(\text{dentro de } [-\tfrac12,\tfrac12])\\
+\hat f_0 &= (113 - 0{,}3745)\times 0{,}9765625 = 112{,}6255 \times 0{,}9765625 = 109{,}986 \text{ Hz}.
+\end{align*}
+Erro: $1200\log_2(109{,}986/110) \approx -0{,}22$ cents, contra $+5{,}52$ cents sem interpolação.
+
+\textbf{Interpretação:} $p<0$ indica que a frequência verdadeira está entre os bins 112 e 113, mais perto de 113, o que confere com $k = 112{,}64$ do Passo 3 ($113 - 0{,}37 = 112{,}63$). A parábola “lê entre os bins” usando o formato do lóbulo principal da janela.
+
+\section*{Passo 6 — Faixa de busca do modo corda}
+Para A2, a busca vai de $f_{\text{alvo}}/\sqrt2$ a $f_{\text{alvo}}\sqrt2$ (±600 cents = ±6 semitons):
+\[
+\frac{110}{\sqrt2} = 77{,}78 \text{ Hz} \;\Rightarrow\; k_{\min} = \left\lceil \frac{77{,}78}{0{,}9766}\right\rceil = 80,
+\qquad
+110\sqrt2 = 155{,}56 \text{ Hz} \;\Rightarrow\; k_{\max} = \left\lfloor \frac{155{,}56}{0{,}9766}\right\rfloor = 159.
+\]
+O 2º harmônico (220 Hz, $k \approx 225$) fica fora da faixa, então o detector não confunde a nota com a oitava de cima.
+
+\section*{Passo 7 — Caso mínimo: DFT de $N=4$ termo a termo}
+Sinal $x[n] = \{1,\,0,\,-1,\,0\}$, que é $\cos(\pi n/2)$, um cosseno em $f_s/4$. Com $N=4$, $e^{-j2\pi kn/4} = (-j)^{kn}$:
+\begin{align*}
+X[0] &= 1 + 0 + (-1) + 0 = 0\\
+X[1] &= 1\cdot 1 + 0\cdot(-j) + (-1)\cdot(-j)^2 + 0\cdot(-j)^3 = 1 + 0 + 1 + 0 = 2\\
+X[2] &= 1\cdot 1 + 0 + (-1)\cdot(-j)^4 + 0 = 1 - 1 = 0\\
+X[3] &= 1\cdot 1 + 0 + (-1)\cdot(-j)^6 + 0 = 1 + 1 = 2
+\end{align*}
+Com $f_s = 4000$ Hz: $\Delta f = 4000/4 = 1000$ Hz. O pico em $k = 1$ corresponde a $1 \times 1000 = 1000$ Hz $= f_s/4$, a frequência do cosseno. O valor em $k = 3$ é o espelho em $-1000$ Hz: para $x$ real, $X[N-k] = X^*[k]$. Por isso o notebook usa \texttt{np.fft.rfft}, que guarda só $k = 0,\dots,N/2$. A amplitude também confere: $|X[1]| = N\cdot A/2 = 4\cdot 1/2 = 2$.
+
+\section*{Resumo e conferência com o código}
+\begin{center}
+\begin{tabular}{lcc}
+\toprule
+Grandeza & À mão & Notebook \\
+\midrule
+$\Delta f$ & 0,9766 Hz & 0,9766 Hz \\
+Nyquist & 2000 Hz & 2000 Hz \\
+Bin do pico de 110 Hz & $k = 113$ (110,35 Hz) & $k = 113$ (110,35 Hz) \\
+Erro só bin & $+5{,}52$ cents & $+5{,}52$ cents \\
+Desvio de 112 Hz & $+31{,}19$ cents & $+31{,}19$ cents \\
+$\hat f_0$ interpolada (senoide 110 Hz) & 109,986 Hz ($-0{,}22$ c) & 109,986 Hz ($-0{,}22$ c) \\
+DFT de $\{1,0,-1,0\}$ & $\{0,2,0,2\}$ & \texttt{np.fft.fft}: $\{0,2,0,2\}$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+A conferência dos Passos 2 a 4 está automatizada na seção 3 do notebook (\texttt{assert} no bin $k=113$).
+
+\end{document}
