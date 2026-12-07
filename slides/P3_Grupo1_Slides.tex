@@ -1,0 +1,219 @@
+\documentclass[aspectratio=169,10pt]{beamer}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{tikz}
+
+\usetheme{default}
+\usecolortheme{default}
+\definecolor{azul}{HTML}{1F4E79}
+\setbeamercolor{structure}{fg=azul}
+\setbeamercolor{title}{fg=azul}
+\setbeamercolor{frametitle}{fg=azul}
+\setbeamertemplate{navigation symbols}{}
+\setbeamertemplate{itemize items}[circle]
+\setbeamerfont{frametitle}{series=\bfseries,size=\Large}
+
+\setbeamertemplate{footline}{%
+  \leavevmode\hbox to\paperwidth{\hspace{1em}\color{gray}\scriptsize P3 · PDS · Grupo 1\hfill
+  \insertframenumber/\inserttotalframenumber\hspace{1em}}\vskip4pt}
+\newcommand{\caixa}[1]{\colorbox{azul!10}{\parbox{\dimexpr\linewidth-2\fboxsep}{#1}}}
+
+\title{Afinador de violão com FFT}
+\subtitle{Estimativa da frequência fundamental e do desvio em cents}
+\author{Grupo 1}
+\institute{UFMA · Engenharia da Computação · Processamento Digital de Sinais (EECP0018)\\Turma 1 · 2026.2 · Prof. Renan Sousa Freire}
+\date{}
+
+\begin{document}
+
+\begin{frame}[plain]
+  \titlepage
+  \vspace{-0.6em}
+  {\scriptsize André Luís Aguiar do Nascimento (20250071151) · Antônio Marcos Patrício Castro (20260035112) · João Pedro Miranda Sousa (20260001188) · Manoel Lucas Pacheco Junior (20250071269) · Paulo Eduardo Lima Rabelo (20260001203)}
+\end{frame}
+
+% ------------------------------------------------------------------
+\begin{frame}{Divisão do trabalho}
+  \footnotesize
+  \begin{tabular}{@{}p{4.6cm}p{9.2cm}@{}}
+    \toprule
+    \textbf{Integrante} & \textbf{Responsabilidade}\\ \midrule
+    Antônio Marcos Patrício Castro & Relatório, Apêndices A e B e slides\\
+    Paulo Eduardo Lima Rabelo & Teoria e cálculo à mão\\
+    André Luís Aguiar do Nascimento & FFT, pico, interpolação e modo corda (seção 2)\\
+    João Pedro Miranda Sousa & Sinal sintético e métricas (seção 4)\\
+    Manoel Lucas Pacheco Junior & Gravações antes/depois e app afinador (seção 5)\\ \bottomrule
+  \end{tabular}
+
+  \medskip
+  \caixa{\footnotesize\textbf{Roteiro:} problema e sinais → teoria → cálculo à mão → implementação → resultados com métrica → limitações.}
+\end{frame}
+
+% ------------------------------------------------------------------
+\begin{frame}{1. O problema e os sinais}
+  \begin{columns}[T]
+    \column{.52\textwidth}
+    \textbf{Problema:} dado o som de uma corda solta, estimar sua $f_0$ e dizer \textbf{quantos cents} ela está da nota-alvo.
+    \begin{itemize}
+      \item Afinação padrão: E2 82,41 · A2 110,00 · D3 146,83 · G3 196,00 · B3 246,94 · E4 329,63 Hz
+      \item Desvio: $c = 1200\log_2(f/f_{\text{alvo}})$
+    \end{itemize}
+    \textbf{Técnica:} FFT (com janela de Hann, interpolação parabólica e HPS).
+    \column{.46\textwidth}
+    \textbf{Sinais}
+    \begin{itemize}
+      \item \textbf{Real:} 6 cordas gravadas no celular (48~kHz), \emph{antes} e \emph{depois} de afinar; referência = app afinador.
+      \item \textbf{Sintético (controle):} harmônicos 1; 0,5; 0,3, envoltória $e^{-t/0{,}8}$, ruído SNR 20~dB, semente 42.
+    \end{itemize}
+    \caixa{\footnotesize Pré-processamento: reamostragem para $f_s = 4000$~Hz (\texttt{resample\_poly}, fator 12, com antialiasing).}
+  \end{columns}
+\end{frame}
+
+% ------------------------------------------------------------------
+\begin{frame}{2. Teoria: da FFT à frequência da corda}
+  \begin{columns}[T]
+    \column{.5\textwidth}
+    \textbf{DFT e resolução}
+    \[X[k]=\sum_{n=0}^{N-1}x[n]\,w[n]\,e^{-j2\pi kn/N},\quad f_k=k\,\Delta f,\quad \Delta f=\frac{f_s}{N}\]
+    \begin{itemize}
+      \item $N=4096$, $f_s=4000$~Hz: $\Delta f=0{,}9766$~Hz, trecho de 1,024~s
+      \item Nyquist $=2000$~Hz: cobre até o 6º harmônico do E4
+      \item Janela de Hann: reduz o vazamento espectral
+    \end{itemize}
+    \column{.5\textwidth}
+    \textbf{Interpolação parabólica} (3 bins, em dB)
+    \[p=\frac12\,\frac{\alpha-\gamma}{\alpha-2\beta+\gamma},\qquad \hat f_0=(k+p)\,\Delta f\]
+    com $\alpha,\beta,\gamma$ = $|X|$ em dB nos bins $k-1,k,k+1$.
+
+    \textbf{HPS (produto harmônico)}
+    \[H[k]=\prod_{r=1}^{3}|X[rk]|\]
+    Os harmônicos de $f_0$ se somam no bin de $f_0$: ajuda quando a fundamental é fraca.
+  \end{columns}
+\end{frame}
+
+% ------------------------------------------------------------------
+\begin{frame}{3. Cálculo à mão (A2 = 110 Hz)}
+  \begin{columns}[T]
+    \column{.55\textwidth}
+    \begin{align*}
+      \Delta f &= 4000/4096 = 0{,}9766\ \text{Hz}\\
+      k &= 110/0{,}9766 = 112{,}64 \;\Rightarrow\; \text{bin } 113\\
+      f_{113} &= 113\cdot 0{,}9766 = 110{,}35\ \text{Hz}\\
+      \text{erro} &= 1200\log_2\tfrac{110{,}35}{110} \approx +5{,}5\ \text{cents}\\
+      112\ \text{Hz} &\Rightarrow 1200\log_2\tfrac{112}{110} = +31{,}2\ \text{cents}
+    \end{align*}
+    \column{.43\textwidth}
+    \caixa{\small\textbf{Interpolação:} deslocamento $p=-0{,}37$ bin, logo $\hat f_0 = 109{,}986$~Hz (erro $-0{,}22$ cents).}
+
+    \smallskip
+    \caixa{\small Também feito à mão: DFT mínima com $N=4$, termo a termo (anexo do relatório).}
+
+    \smallskip
+    \textbf{Conferência:} o código reproduz os números por \texttt{assert}.
+  \end{columns}
+\end{frame}
+
+% ------------------------------------------------------------------
+\begin{frame}{4. Implementação}
+  \begin{columns}[T]
+    \column{.5\textwidth}
+    \textbf{Cadeia de processamento}
+    \begin{enumerate}
+      \item Áudio (via \texttt{ffmpeg}) $\to$ mono $\to$ 4000~Hz
+      \item Trecho de $N=4096$, 0,15~s após o pico do ataque
+      \item Janela de Hann $\to$ \texttt{np.fft.rfft} $\to$ $|X|$
+      \item Pico $\to$ interpolação parabólica $\to$ $\hat f_0$
+      \item Desvio em cents para a nota-alvo
+    \end{enumerate}
+    \column{.5\textwidth}
+    \textbf{Dois modos de escolher o pico}
+    \begin{itemize}
+      \item \textbf{Modo corda:} corda vem do nome do arquivo; busca só entre $f_{\text{alvo}}/\sqrt2$ e $f_{\text{alvo}}\sqrt2$. Evita erro de oitava.
+      \item \textbf{HPS automático:} produto em log, $R=3$, $f_0\in[60,400]$ Hz, checa sub-harmônicos $f/2$ e $f/3$.
+    \end{itemize}
+    \caixa{\footnotesize Só numpy, scipy, matplotlib e pandas. Notebook Colab executa do início ao fim, semente 42.}
+  \end{columns}
+\end{frame}
+
+% ------------------------------------------------------------------
+\begin{frame}{5. Resultado no sinal sintético (resposta conhecida)}
+  \centering
+  \includegraphics[width=.82\textwidth]{figuras/espectro_a2.pdf}
+
+  \medskip
+  \begin{columns}[T]
+    \column{.5\textwidth}
+    \small A2 = 110 Hz: só o bin dá $+5{,}52$ cents; com interpolação, $-0{,}22$ cents.
+    \column{.5\textwidth}
+    \caixa{\small 6 cordas $\times$ \{$-30$, 0, $+20$\} cents: \textbf{erro máximo 0,27 cents} (0,017 Hz).}
+  \end{columns}
+\end{frame}
+
+% ------------------------------------------------------------------
+\begin{frame}{5. HPS, interpolação e tamanho de $N$ (dúvidas do briefing)}
+  \begin{columns}[T]
+    \column{.5\textwidth}
+    \includegraphics[width=\textwidth]{figuras/e2_hps.pdf}
+
+    \footnotesize
+    \begin{tabular}{@{}lr@{}}
+      \toprule Método (E2, fund.\ fraca) & Erro (cents)\\ \midrule
+      Maior pico & $+1199{,}9$ (oitava)\\
+      HPS & $+0{,}4$\\
+      Modo corda & $+0{,}4$\\ \bottomrule
+    \end{tabular}
+    \column{.5\textwidth}
+    \includegraphics[width=\textwidth]{figuras/erro_vs_n.pdf}
+
+    \footnotesize
+    \textbf{Por que o pico certo muda?} Candidato 82~Hz: $|X[k]||X[2k]||X[3k]| = 2{,}7\cdot10^{7}$. Candidato 165~Hz: $1{,}6\cdot10^{3}$, pois $2k$ e $3k$ caem em ruído.
+  \end{columns}
+\end{frame}
+
+% ------------------------------------------------------------------
+\begin{frame}{6. Resultado no sinal real: antes × depois}
+  \caixa{\textbf{A PREENCHER com as gravações reais da equipe.}\\[2pt]
+  Tabela por corda: desvio em cents \emph{antes} e \emph{depois} de afinar, leitura do app afinador e $|\text{diferença vs app}|$.}
+
+  \medskip
+  \begin{tabular}{@{}lcccc@{}}
+    \toprule Corda & Antes (cents) & Depois (cents) & App (cents) & $|\Delta|$ vs app\\ \midrule
+    E2 & -- & -- & -- & --\\
+    A2 & -- & -- & -- & --\\
+    D3 & -- & -- & -- & --\\
+    G3 & -- & -- & -- & --\\
+    B3 & -- & -- & -- & --\\
+    E4 & -- & -- & -- & --\\ \bottomrule
+  \end{tabular}
+
+  \medskip
+  {\footnotesize Métrica: desvio médio absoluto (cents) antes e depois; a referência do app tem erro próprio.}
+\end{frame}
+
+% ------------------------------------------------------------------
+\begin{frame}{7. Limitações}
+  \begin{enumerate}
+    \item \textbf{Resolução × tempo:} $\Delta f=f_s/N\approx0{,}98$~Hz é cerca de 20 cents no E2 sem interpolação. Aumentar $N$ ajuda, mas pede nota mais longa, e a nota decai. A interpolação supõe pico isolado e bom SNR.
+    \item \textbf{Fundamental fraca:} no celular, o maior pico pode ser o 2º harmônico (+1200 cents). O HPS corrige no caso testado, mas pode falhar se a fundamental estiver muito atenuada. O modo corda exige saber a corda e só vale a ±6 semitons.
+    \item \textbf{Inarmonicidade e ataque:} harmônicos de corda real ficam acima de $h f_0$, o que desloca o HPS; a altura varia logo após o ataque (por isso pulamos 0,15~s).
+    \item \textbf{Referência:} o app afinador tem erro próprio (exibição, estimador, microfone). Só o sintético mede o erro absoluto.
+  \end{enumerate}
+\end{frame}
+
+% ------------------------------------------------------------------
+\begin{frame}{Conclusões}
+  \begin{itemize}
+    \item FFT com Hann e interpolação parabólica estimam $f_0$ com erro $\le 0{,}27$ cent no sintético, bem abaixo da resolução de 0,98~Hz.
+    \item O HPS e o modo corda resolvem o erro de oitava quando a fundamental é fraca.
+    \item Validação no sinal real: preencher com as gravações reais (seção 6, antes × depois).
+  \end{itemize}
+
+  \vfill
+  {\footnotesize\textbf{Uso de IA (Apêndice A):} Claude (Anthropic) ajudou a validar o notebook, o briefing e o cálculo à mão.}
+\end{frame}
+
+\end{document}
