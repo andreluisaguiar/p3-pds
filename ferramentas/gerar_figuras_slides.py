@@ -5,7 +5,7 @@ import matplotlib.pyplot as plt
 import numpy as np
 
 raiz = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-nb = json.load(open(os.path.join(raiz, "notebook", "P3_Grupo1_Afinador.ipynb")))
+nb = json.load(open(os.path.join(raiz, "notebook", "P3_Grupo1_Codigo.ipynb")))
 ns = {}
 for c in nb["cells"]:
     src = "".join(c["source"])

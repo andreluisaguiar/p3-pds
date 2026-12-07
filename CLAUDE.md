@@ -27,18 +27,20 @@ Detalhes e exemplos de cada função: `entregaveis/P3_Grupo1_Tarefas.pdf`.
 - Prazo da entrega na especificação: sáb 05/12, 23h59 (confirmar no SIGAA).
 - Uso de IA permitido **se declarado**, e a equipe precisa saber explicar tudo.
 
+**Slides (Google Slides):** https://docs.google.com/presentation/d/1LqU6cPVrQfa0nzjYP9ZWLiIxv2YrjzazduGOwlssYy4/edit?usp=sharing
+
 ## Estrutura
 
 ```
 enunciado/      PDFs originais do professor (especificação + modelo do briefing). Não editar.
 entregaveis/    Arquivos prontos: briefing (.docx/.pdf), cálculo à mão, tarefas por integrante
-notebook/       P3_Grupo1_Afinador.ipynb (ENTREGÁVEL) + gerar_notebook.py (gera o .ipynb)
+notebook/       P3_Grupo1_Codigo.ipynb (ENTREGÁVEL) + gerar_notebook.py (gera o .ipynb)
 latex/          Fontes .tex do cálculo à mão e do PDF de tarefas
 ferramentas/    gerar_briefing.js (docx-js) e simular_gravacoes.py (só para teste)
 gravacoes/      Onde entram as gravações reais: <CORDA>_<antes|depois>.<ext>
 ```
 
-**Fonte de verdade do notebook:** `notebook/gerar_notebook.py`. Para mudar o notebook, edite o gerador e rode-o de novo, ou edite o `.ipynb` diretamente e abandone o gerador. Não deixe os dois divergirem.
+**Fonte de verdade do notebook:** o próprio `notebook/P3_Grupo1_Codigo.ipynb` (salvo com as saídas). O `gerar_notebook.py` ficou desatualizado em 07/12 (não tem a leitura do app em Hz, a correção do clique final nem o download das gravações) e não deve ser rodado de novo.
 
 ## Decisões técnicas (já implementadas e validadas)
 
@@ -57,18 +59,17 @@ gravacoes/      Onde entram as gravações reais: <CORDA>_<antes|depois>.<ext>
 - Cálculo à mão conferido por `assert`: 110 Hz cai no bin k = 113 (110,35 Hz), erro de +5,52 c; 112 Hz equivale a +31,19 c; interpolação dá 109,986 Hz (−0,22 c).
 - Sintético, 6 cordas × {−30, 0, +20} cents: erro máximo de **0,27 cents**.
 - E2 com fundamental fraca (0,3 / 1,0 / 0,6): o maior pico erra +1200 c (oitava); HPS e modo corda acertam (+0,4 c).
-- Gravações **simuladas** (Karplus-Strong + passa-altas de 150 Hz, codificadas em m4a/mp3/wav): o modo corda bate com a f₀ verdadeira em ≤ 0,03 Hz nos 12 arquivos; o HPS falhou só em `E2_antes`. Nenhuma gravação real foi processada ainda.
+- Gravações **simuladas** (Karplus-Strong + passa-altas de 150 Hz, codificadas em m4a/mp3/wav): o modo corda bate com a f₀ verdadeira em ≤ 0,03 Hz nos 12 arquivos; o HPS falhou só em `E2_antes`.
+- **Gravações reais** (Manoel, 12 arquivos `.mp4` a 48 kHz em `gravacoes/`; referência: app afinador do Cifra Club, que mostra **Hz**, guardado em `REFERENCIA_HZ` e convertido para cents no código): depois de afinar, |desvio| médio de **4,5 c** (máx. 10,7 c); MAE vs app de **6,1 c** no "depois" e 20,8 c no "antes" (maior diferença: E2_antes, 61 c).
+- Em 4 gravações (A2_depois, B3_antes, D3_antes, E4_depois) o maior pico era o clique do botão de parar no fim do arquivo. `selecionar_trecho` procura o ataque ignorando os últimos 0,5 s; sem isso a A2_depois dava 114,37 Hz (+67 c) em vez de 109,50 Hz (−8 c).
 
 ## Pendências
 
-1. Conferir nome da equipe e **matrículas** nos arquivos restantes (notebook célula 1, briefing, cálculo à mão, tarefas, relatório).
-2. **Gravações reais** (Manoel): 12 arquivos em `gravacoes/`, mais as leituras do app afinador (GuitarTuna ou similar) em `REFERENCIA_CENTS` no notebook.
-3. Pôr as gravações num link público (Google Drive) e fazer o notebook **baixá-las sozinho**, para rodar do início ao fim sem upload manual (exigência de reprodutibilidade). Hoje a seção 5 usa `files.upload()`.
-4. Reescrever a seção 6 (limitações) do notebook com os números reais.
-5. **Relatório** de até 2 páginas, **Apêndice A** (uso de IA: Claude ajudou a gerar notebook, briefing e cálculo à mão; dizer o que a equipe validou ou alterou) e **Apêndice B**.
-6. **Slides** seguindo o roteiro da especificação; definir quem apresenta (no mínimo 2).
-7. Renomear os arquivos com o nome real da equipe (`P3_Grupo1_*`).
-8. Opcional: célula de gravação ao vivo pelo microfone do navegador no Colab (só demonstração; não substitui as gravações).
+Feitos em 07/12: gravações reais no notebook, download automático das gravações (`URL_BASE` aponta para `gravacoes/` deste repositório), seção 6 com números reais, relatório (`relatorio/main.tex`, PDF em `entregaveis/P3_Grupo1_Projeto.pdf`).
+
+1. Anexo do cálculo à mão no relatório: no Overleaf, enviar `entregaveis/P3_Grupo1_CalculoAMao.pdf` com esse nome e recompilar (sem ele aparece uma caixa no lugar).
+2. Slides (Google Slides, link acima): atualizar com os números reais.
+3. Entrega no SIGAA: ZIP com `P3_Grupo1_Projeto.pdf` e `P3_Grupo1_Codigo.ipynb` (+ pasta `gravacoes/`).
 
 ## Como rodar e testar localmente
 
@@ -77,7 +78,7 @@ pip install -r requirements.txt          # precisa de ffmpeg no PATH
 cd notebook && python gerar_notebook.py  # regera o .ipynb
 # teste com gravações simuladas (NÃO entregar como sinal real):
 python ../ferramentas/simular_gravacoes.py gravacoes
-jupyter nbconvert --to notebook --execute P3_Grupo1_Afinador.ipynb --output /tmp/exec.ipynb
+jupyter nbconvert --to notebook --execute P3_Grupo1_Codigo.ipynb --output /tmp/exec.ipynb
 ```
 
 - Para usar o modo corda nos testes, a pasta `gravacoes/` precisa estar ao lado do notebook (o código usa `PASTA = "gravacoes"`). Ajuste `PASTA` se for usar a pasta da raiz.

@@ -466,6 +466,6 @@ md(r"""
 
 nb["cells"] = cells
 nb["metadata"]["kernelspec"] = {"name": "python3", "display_name": "Python 3", "language": "python"}
-nb["metadata"]["colab"] = {"name": "P3_Grupo1_Afinador.ipynb"}
-nbf.write(nb, "P3_Grupo1_Afinador.ipynb")
+nb["metadata"]["colab"] = {"name": "P3_Grupo1_Codigo.ipynb"}
+nbf.write(nb, "P3_Grupo1_Codigo.ipynb")
 print("ok")
